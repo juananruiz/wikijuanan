@@ -1,0 +1,11 @@
+Los productores de huevos tienen una preocupación en especial: que sus gallinas pongan más huevos. Al respecto, se sabe que la productividad de huevos de cada gallina es un rasgo hereditario, por lo tanto, si se desea que con el tiempo haya más huevos en un gallinero, hay que lograr que las gallinas más ponedoras se reproduzcan más. Eso fue lo que hizo en 1996 William Muir, el productor de huevos de esta historia, obteniendo no sólo menos huevos, sino también menos gallinas.
+
+Muir tenía a sus gallinas en jaulas. Seleccionó, de cada una, a las más ponedoras, dejó que tuvieran hijos y repitió el proceso a lo largo de seis generaciones. Lo que en ese momento ignoraba Muir es que ese productivo rasgo viene acompañado de otro: el comportamiento agresivo. En pocas generaciones obtuvo gallinas que dedicaban su tiempo y energía a atacarse unas a otras, desplumándose, hiriéndose y hasta matándose, con demasiado estrés como para poner huevos.
+
+Entonces Muir decidió intentar algo distinto. Se olvidó de sus gallinas asesinas para enfocarse en las que convivían pacíficamente dentro de sus jaulas. Esta vez eligió a las jaulas más ponedoras, es decir, a las gallinas que en conjunto ponían más huevos, sin tomar en cuenta la productividad individual. Después de seis generaciones, obtuvo un incremento de huevos del 160 %.
+
+Este resultado contradice una narrativa común sobre la evolución por selección natural, según la cual el motor de esta última es la competencia entre individuos. Los "mejores", es decir, quienes logren obtener más recursos en comparación con los demás, también serán los que tengan más hijos. Las estrategias adecuadas, de acuerdo con esta lógica, son el individualismo, el egoísmo, el acaparamiento, el sálvese quien pueda y ráscate con tus propias uñas.
+
+Éste no es un texto para desmentir que eso es cierto, sino para matizar que sólo es cierto bajo ciertas circunstancias. A las gallinas de Muir, por ejemplo, la competencia descarnada las llevó a poner menos huevos. Hay muchos otros casos en la naturaleza en que el éxito individual, que finalmente acaba midiéndose con el tamaño de la descendencia, depende del éxito colectivo.
+
+Referencia: https://unamglobal.unam.mx/global_revista/sin-desplumarnos/

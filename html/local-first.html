@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Local First: soberanía de datos, funcionalidad offline y sincronización. Paradigma de desarrollo de software que prioriza los datos del usuario en sus dispositivos.">
+    <title>Local First - Soberanía de Datos y Offline-First</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>🏠 Local First</h1>
+        <p>Soberanía de datos, funcionalidad offline y sincronización descentralizada</p>
+    </header>
+
+    <main>
+        <section>
+            <h2>¿Qué es Local First?</h2>
+            <p>
+                <strong>Local First</strong> es un paradigma de desarrollo de software que prioriza la <strong>soberanía sobre los datos y contenidos propios</strong>,
+                manteniendo los datos del usuario <strong>principalmente en sus propios dispositivos</strong> en lugar de depender exclusivamente de servidores remotos.
+            </p>
+            <p>
+                Este concepto representa una filosofía fundamentalmente diferente a la arquitectura tradicional de cliente-servidor
+                centralizada. Busca empoderar a los usuarios dándoles control total sobre sus datos mientras mantiene experiencias
+                de usuario modernas, sincronización transparente y funcionalidad colaborativa.
+            </p>
+            <p>
+                El movimiento local-first ganó impulso significativo a partir de 2019, impulsado por investigadores como
+                <strong>Martin Kleppmann</strong> y <strong>Heather Miller</strong>, quienes demostraron que era posible lograr
+                sincronización eficiente y resolución de conflictos mediante estructuras de datos replicadas sin conflictos (CRDTs).
+            </p>
+        </section>
+
+        <section>
+            <h2>El Concepto Visual de Karpathy</h2>
+            <figure>
+                <img src="../img/Eco-LLM-Wiki-Karpathy.webp" alt="El wiki que mantiene la IA - ilustración de Karpathy mostrando cómo el conocimiento se compila una vez y se mantiene vivo a través de la inteligencia artificial">
+                <figcaption>
+                    Ilustración: "El wiki que mantiene la IA" — El conocimiento compilado una vez se mantiene vivo en el ecosistema.
+                    Este concepto paralelo muestra cómo local-first y la IA pueden trabajar juntos para mantener datos locales
+                    inteligentes y actualizados.
+                </figcaption>
+            </figure>
+        </section>
+
+        <section>
+            <h2>Pilares del Paradigma Local First</h2>
+            <div class="concept-grid">
+                <div class="concept-box">
+                    <h3>🔐 Soberanía de Datos</h3>
+                    <p>
+                        Los usuarios mantienen control total sobre sus datos. No hay dependencia de proveedores de servicios
+                        en la nube para funcionalidad básica. Los datos residen en los dispositivos del usuario, garantizando
+                        privacidad, seguridad y libertad para migrar o cambiar de herramientas sin perder información.
+                    </p>
+                </div>
+
+                <div class="concept-box">
+                    <h3>📱 Funcionalidad Offline</h3>
+                    <p>
+                        Las aplicaciones local-first funcionan completamente sin conexión a internet. Los usuarios pueden
+                        seguir trabajando, escribiendo, editando y creando mientras están offline. Cuando la conexión se
+                        restablece, los cambios se sincronizan automáticamente. Esto es especialmente crítico en regiones
+                        con conectividad limitada o en situaciones de movilidad.
+                    </p>
+                </div>
+
+                <div class="concept-box">
+                    <h3>🔄 Sincronización Inteligente</h3>
+                    <p>
+                        Mediante CRDTs (Conflict-free Replicated Data Types) y algoritmos de sincronización avanzados,
+                        los cambios se propagan automáticamente entre dispositivos sin requerir un servidor central de arbitraje.
+                        Múltiples usuarios pueden editar simultáneamente con resolución automática de conflictos,
+                        sin bloqueos ni pérdida de datos.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>Aplicaciones Local First Novedosas</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Aplicación</th>
+                        <th>Descripción</th>
+                        <th>Categoría</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><a href="https://obsidian.md" target="_blank">Obsidian</a></td>
+                        <td>Editor de notas con bóveda local, markdown puro, grafo de conocimiento interconectado. Sincronización opcional via Sync.</td>
+                        <td>Notas</td>
+                    </tr>
+                    <tr>
+                        <td><a href="https://logseq.com" target="_blank">Logseq</a></td>
+                        <td>Aplicación open-source de notas local-first con soporte para archivos markdown/org-mode, grafo de conocimiento y colaboración local.</td>
+                        <td>Notas</td>
+                    </tr>
+                    <tr>
+                        <td><a href="https://syncthing.net" target="_blank">Syncthing</a></td>
+                        <td>Sincronización de archivos punto-a-punto descentralizada. Reemplaza servicios cloud centralizados con control total de datos.</td>
+                        <td>Sincronización</td>
+                    </tr>
+                    <tr>
+                        <td><a href="https://tauri.app" target="_blank">Tauri</a></td>
+                        <td>Framework para aplicaciones de escritorio seguras local-first. Combina web frontend con backend Rust. Datos almacenados localmente por defecto.</td>
+                        <td>Framework</td>
+                    </tr>
+                    <tr>
+                        <td><a href="https://docs.yjs.dev" target="_blank">Yjs</a></td>
+                        <td>Librería CRDT high-performance para sincronización en tiempo real sin servidor. Resuelve conflictos automáticamente en edición colaborativa.</td>
+                        <td>Infraestructura</td>
+                    </tr>
+                    <tr>
+                        <td><a href="https://replicache.dev" target="_blank">Replicache</a></td>
+                        <td>Motor de sincronización local-first para web apps. Replica datos localmente con sync automático, optimistic updates y offline-first UX.</td>
+                        <td>Infraestructura</td>
+                    </tr>
+                    <tr>
+                        <td><a href="https://joplin.io" target="_blank">Joplin</a></td>
+                        <td>Aplicación de notas open-source con sincronización local-first. Soporta múltiples backends (Nextcloud, Dropbox, OneDrive, etc).</td>
+                        <td>Notas</td>
+                    </tr>
+                    <tr>
+                        <td><a href="https://www.resilio.com" target="_blank">Resilio Sync</a></td>
+                        <td>Sincronización empresarial punto-a-punto. Control total sobre datos, sin depender de servidores centralizados. Criptografía end-to-end.</td>
+                        <td>Sincronización</td>
+                    </tr>
+                    <tr>
+                        <td><a href="https://vlcm.io" target="_blank">VLC Messenger</a></td>
+                        <td>Mensajería descentralizada punto-a-punto. Mensajes almacenados localmente, sin servidores centrales, control total sobre comunicación.</td>
+                        <td>Comunicación</td>
+                    </tr>
+                    <tr>
+                        <td><a href="https://www.inkandswitch.com/peritext" target="_blank">Peritext</a></td>
+                        <td>Sistema experimental de edición colaborativa local-first con CRDTs. Investigación avanzada en sincronización sin servidor.</td>
+                        <td>Investigación</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section>
+            <h2>Referencias Web</h2>
+            <ul class="reference-list">
+                <li>
+                    <div class="reference-category">📚 Artículo Fundacional</div>
+                    <a href="https://www.inkandswitch.com/local-first-software/" target="_blank">
+                        Local-first software (Ink & Switch, 2019)
+                    </a>
+                    <p>
+                        Manifiesto seminal que introdujo el paradigma local-first, con análisis detallado de arquitecturas
+                        descentralizadas y CRDTs.
+                    </p>
+                </li>
+
+                <li>
+                    <div class="reference-category">📦 Colección GitHub</div>
+                    <a href="https://github.com/alexanderop/awesome-local-first" target="_blank">
+                        awesome-local-first (Alexander Obenauer)
+                    </a>
+                    <p>
+                        Compilación exhaustiva de herramientas, librerías y proyectos que implementan principios local-first.
+                    </p>
+                </li>
+
+                <li>
+                    <div class="reference-category">🏫 Curso/Tutorial</div>
+                    <a href="https://crdt.tech" target="_blank">
+                        CRDT.tech — Tutorial Interactivo sobre CRDTs
+                    </a>
+                    <p>
+                        Guía educativa interactiva sobre estructuras de datos replicadas sin conflictos, fundamento técnico del local-first.
+                    </p>
+                </li>
+
+                <li>
+                    <div class="reference-category">📖 Libro de Referencia</div>
+                    <a href="https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491901632/" target="_blank">
+                        Designing Data-Intensive Applications (Martin Kleppmann)
+                    </a>
+                    <p>
+                        Biblia técnica de arquitecturas distribuidas, sync y replicación — conocimiento fundamental para implementar local-first.
+                    </p>
+                </li>
+
+                <li>
+                    <div class="reference-category">🔬 Investigación Académica</div>
+                    <a href="https://arxiv.org/abs/1805.06358" target="_blank">
+                        A Conflict-Free Replicated JSON Datatype (CRDT para JSON)
+                    </a>
+                    <p>
+                        Paper académico que describe CRDT para estructuras complejas, base técnica de sincronización local-first.
+                    </p>
+                </li>
+
+                <li>
+                    <div class="reference-category">💬 Comunidad</div>
+                    <a href="https://localfirstweb.dev" target="_blank">
+                        Local-First Web Development Community
+                    </a>
+                    <p>
+                        Comunidad y recursos dedicados a desarrollo local-first para aplicaciones web modernas.
+                    </p>
+                </li>
+
+                <li>
+                    <div class="reference-category">🛠️ Herramientas</div>
+                    <a href="https://github.com/automerge/automerge" target="_blank">
+                        Automerge — CRDT Library for JavaScript
+                    </a>
+                    <p>
+                        Librería JavaScript madura para implementar sincronización local-first con resolución automática de conflictos.
+                    </p>
+                </li>
+            </ul>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Local First — Paradigma de Soberanía de Datos | Documento generado con <strong>AI + Local First Philosophy</strong></p>
+        <p>
+            Contenido bajo licencia CC-BY-SA. Datos almacenados localmente. Sin rastreo externo.
+        </p>
+    </footer>
+</body>
+</html>

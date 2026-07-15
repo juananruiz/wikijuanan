@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>llama.cpp — El motor de inferencia local</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>llama.cpp</h1>
+  <p>El motor que ejecuta la matemática de los LLMs directamente en tu hardware</p>
+</header>
+
+<main>
+
+  <!-- ── Qué es ── -->
+  <section>
+    <h2>¿Qué es llama.cpp?</h2>
+    <p>
+      <code>llama.cpp</code> es una biblioteca de código abierto escrita en C/C++ que
+      realiza la <strong>inferencia</strong> de modelos de lenguaje grandes directamente
+      sobre el hardware del usuario, sin necesidad de Python, CUDA toolkit instalado
+      manualmente, ni frameworks pesados como PyTorch.
+    </p>
+    <p>
+      Fue creada por Georgi Gerganov en 2023 para demostrar que un LLM podía correr en
+      una MacBook. Hoy es el motor que usa <a href="ollama.html">Ollama</a> bajo el capó
+      — y decenas de otras herramientas de IA local.
+    </p>
+    <div class="callout">
+      <strong>La distinción clave</strong>
+      Ollama es la interfaz amigable (CLI, API, gestión de modelos).
+      <code>llama.cpp</code> es el motor que hace la matemática real.
+      Sin <code>llama.cpp</code>, Ollama no puede pensar.
+    </div>
+  </section>
+
+  <!-- ── Qué es "inferencia" ── -->
+  <section>
+    <h2>¿Qué significa "inferencia"?</h2>
+    <p>
+      Un modelo de lenguaje es, matemáticamente, una función que toma una secuencia de
+      tokens y produce probabilidades sobre cuál debería ser el siguiente token.
+      La <strong>inferencia</strong> es el proceso de evaluar esa función.
+    </p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 680 170" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+        <rect width="680" height="170" fill="#fafafa" rx="8"/>
+
+        <!-- Input -->
+        <rect x="20" y="55" width="160" height="60" rx="8" fill="#fff" stroke="#e6e6e6" stroke-width="1.5"/>
+        <text x="100" y="79" text-anchor="middle" font-size="12" font-weight="600" fill="#1a1a1a">Prompt (tokens)</text>
+        <text x="100" y="97" text-anchor="middle" font-size="11" fill="#6b6b6b">"¿Qué es un</text>
+        <text x="100" y="112" text-anchor="middle" font-size="11" fill="#6b6b6b">transformer?"</text>
+
+        <!-- Flecha entrada -->
+        <line x1="180" y1="85" x2="208" y2="85" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+        <!-- Motor -->
+        <rect x="210" y="30" width="260" height="110" rx="8" fill="#1a1a1a"/>
+        <text x="340" y="60" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">llama.cpp</text>
+        <text x="340" y="82" text-anchor="middle" font-size="11" fill="#a0a0a0">32 capas de atención</text>
+        <text x="340" y="100" text-anchor="middle" font-size="11" fill="#a0a0a0">× millones de multiplicaciones</text>
+        <text x="340" y="118" text-anchor="middle" font-size="11" fill="#a0a0a0">de matrices por token</text>
+
+        <!-- Flecha salida -->
+        <line x1="470" y1="85" x2="498" y2="85" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+        <!-- Output -->
+        <rect x="500" y="55" width="160" height="60" rx="8" fill="#fff" stroke="#e6e6e6" stroke-width="1.5"/>
+        <text x="580" y="79" text-anchor="middle" font-size="12" font-weight="600" fill="#1a1a1a">Tokens de salida</text>
+        <text x="580" y="97" text-anchor="middle" font-size="11" fill="#6b6b6b">"Un transformer</text>
+        <text x="580" y="112" text-anchor="middle" font-size="11" fill="#6b6b6b">es una arquitectura…"</text>
+
+        <!-- Nota -->
+        <text x="340" y="158" text-anchor="middle" font-size="11" fill="#6b6b6b">Este proceso ocurre token por token, en streaming</text>
+
+        <defs>
+          <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#1a1a1a"/>
+          </marker>
+        </defs>
+      </svg>
+      <figcaption>La inferencia: evaluar la red neuronal sobre el prompt para predecir el siguiente token.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ── Soporte de hardware ── -->
+  <section>
+    <h2>Soporte de hardware: dónde corre la matemática</h2>
+    <p>
+      <code>llama.cpp</code> puede ejecutar la inferencia en distintos tipos de hardware.
+      Elige automáticamente el más potente disponible:
+    </p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 680 200" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+        <rect width="680" height="200" fill="#fafafa" rx="8"/>
+
+        <!-- llama.cpp centro -->
+        <rect x="270" y="70" width="140" height="50" rx="8" fill="#1a1a1a"/>
+        <text x="340" y="99" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">llama.cpp</text>
+
+        <!-- CUDA -->
+        <rect x="20" y="20" width="160" height="55" rx="6" fill="#fff" stroke="#1a1a1a" stroke-width="2"/>
+        <text x="100" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">CUDA</text>
+        <text x="100" y="60" text-anchor="middle" font-size="11" fill="#6b6b6b">GPU NVIDIA</text>
+        <text x="100" y="74" text-anchor="middle" font-size="10" fill="#6b6b6b">RTX / GTX / Tesla</text>
+        <line x1="180" y1="47" x2="268" y2="88" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#b)"/>
+
+        <!-- ROCm -->
+        <rect x="20" y="110" width="160" height="55" rx="6" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/>
+        <text x="100" y="132" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">ROCm</text>
+        <text x="100" y="150" text-anchor="middle" font-size="11" fill="#6b6b6b">GPU AMD</text>
+        <text x="100" y="164" text-anchor="middle" font-size="10" fill="#6b6b6b">RX 6000/7000 series</text>
+        <line x1="180" y1="137" x2="268" y2="105" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#b)"/>
+
+        <!-- Metal -->
+        <rect x="500" y="20" width="160" height="55" rx="6" fill="#fff" stroke="#1a1a1a" stroke-width="2"/>
+        <text x="580" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">Metal</text>
+        <text x="580" y="60" text-anchor="middle" font-size="11" fill="#6b6b6b">Apple Silicon</text>
+        <text x="580" y="74" text-anchor="middle" font-size="10" fill="#6b6b6b">M1 / M2 / M3 / M4</text>
+        <line x1="500" y1="47" x2="412" y2="88" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#b)"/>
+
+        <!-- CPU -->
+        <rect x="500" y="110" width="160" height="55" rx="6" fill="#f0f0f0" stroke="#c0c0c0" stroke-width="1.5" stroke-dasharray="4"/>
+        <text x="580" y="132" text-anchor="middle" font-size="12" font-weight="600" fill="#6b6b6b">CPU + SIMD</text>
+        <text x="580" y="150" text-anchor="middle" font-size="11" fill="#6b6b6b">Fallback universal</text>
+        <text x="580" y="164" text-anchor="middle" font-size="10" fill="#888">AVX2 / ARM NEON</text>
+        <line x1="500" y1="137" x2="412" y2="105" stroke="#6b6b6b" stroke-width="1.5" stroke-dasharray="3" marker-end="url(#c)"/>
+
+        <!-- leyenda -->
+        <rect x="20" y="178" width="10" height="10" fill="#1a1a1a" rx="2"/>
+        <text x="36" y="188" font-size="11" fill="#1a1a1a">Primario (más rápido)</text>
+        <rect x="200" y="178" width="10" height="10" fill="#f0f0f0" stroke="#c0c0c0" stroke-width="1" rx="2"/>
+        <text x="216" y="188" font-size="11" fill="#6b6b6b">Fallback (si no hay GPU)</text>
+
+        <defs>
+          <marker id="b" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#1a1a1a"/>
+          </marker>
+          <marker id="c" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#6b6b6b"/>
+          </marker>
+        </defs>
+      </svg>
+      <figcaption><code>llama.cpp</code> selecciona automáticamente el backend de hardware más potente disponible.</figcaption>
+    </figure>
+
+    <div class="callout">
+      <strong>Apple Silicon es especialmente eficiente</strong>
+      Los chips M1/M2/M3 tienen memoria unificada: la GPU y la CPU comparten el mismo pool de RAM.
+      Esto elimina el cuello de botella de copiar datos entre GPU y CPU, haciendo que
+      <code>llama.cpp</code> sea excepcionalmente rápido en Mac.
+    </div>
+  </section>
+
+  <!-- ── SIMD ── -->
+  <section>
+    <h2>SIMD: por qué la CPU también es rápida</h2>
+    <p>
+      Cuando no hay GPU, <code>llama.cpp</code> usa instrucciones <strong>SIMD</strong>
+      (Single Instruction, Multiple Data) del procesador. En lugar de multiplicar un número
+      a la vez, SIMD multiplica 8, 16 o 32 valores en paralelo con una sola instrucción:
+    </p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 680 160" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+        <rect width="680" height="160" fill="#fafafa" rx="8"/>
+
+        <!-- Sin SIMD -->
+        <text x="150" y="24" text-anchor="middle" font-size="12" font-weight="600" fill="#6b6b6b">Sin SIMD (escalar)</text>
+        <rect x="20"  y="34" width="36" height="28" rx="4" fill="#e8e8e8" stroke="#ccc" stroke-width="1"/>
+        <text x="38"  y="53" text-anchor="middle" font-size="11" fill="#555">0.3</text>
+        <rect x="62"  y="34" width="36" height="28" rx="4" fill="#f5f5f5" stroke="#ddd" stroke-width="1"/>
+        <text x="80"  y="53" text-anchor="middle" font-size="11" fill="#aaa">0.7</text>
+        <rect x="104" y="34" width="36" height="28" rx="4" fill="#f5f5f5" stroke="#ddd" stroke-width="1"/>
+        <text x="122" y="53" text-anchor="middle" font-size="11" fill="#aaa">1.2</text>
+        <rect x="146" y="34" width="36" height="28" rx="4" fill="#f5f5f5" stroke="#ddd" stroke-width="1"/>
+        <text x="164" y="53" text-anchor="middle" font-size="11" fill="#aaa">0.5</text>
+
+        <text x="40"  y="80" text-anchor="middle" font-size="10" fill="#1a1a1a">×2 →0.6</text>
+        <text x="80"  y="92" text-anchor="middle" font-size="10" fill="#999">espera…</text>
+        <text x="122" y="104" text-anchor="middle" font-size="10" fill="#999">espera…</text>
+        <text x="164" y="116" text-anchor="middle" font-size="10" fill="#999">espera…</text>
+
+        <text x="100" y="148" text-anchor="middle" font-size="11" fill="#b55">4 operaciones × 4 ciclos = 16 ciclos</text>
+
+        <!-- Separador -->
+        <line x1="340" y1="15" x2="340" y2="150" stroke="#e6e6e6" stroke-width="1.5" stroke-dasharray="4"/>
+
+        <!-- Con SIMD -->
+        <text x="510" y="24" text-anchor="middle" font-size="12" font-weight="600" fill="#1a1a1a">Con SIMD (AVX2)</text>
+        <rect x="360" y="34" width="36" height="28" rx="4" fill="#1a1a1a"/>
+        <text x="378" y="53" text-anchor="middle" font-size="11" fill="#fff">0.3</text>
+        <rect x="402" y="34" width="36" height="28" rx="4" fill="#1a1a1a"/>
+        <text x="420" y="53" text-anchor="middle" font-size="11" fill="#fff">0.7</text>
+        <rect x="444" y="34" width="36" height="28" rx="4" fill="#1a1a1a"/>
+        <text x="462" y="53" text-anchor="middle" font-size="11" fill="#fff">1.2</text>
+        <rect x="486" y="34" width="36" height="28" rx="4" fill="#1a1a1a"/>
+        <text x="504" y="53" text-anchor="middle" font-size="11" fill="#fff">0.5</text>
+
+        <!-- flecha SIMD -->
+        <line x1="428" y1="62" x2="428" y2="80" stroke="#1a1a1a" stroke-width="2" marker-end="url(#arr2)"/>
+        <text x="460" y="74" font-size="11" font-weight="600" fill="#1a1a1a">×2 simultáneo</text>
+
+        <rect x="360" y="84" width="36" height="28" rx="4" fill="#444"/>
+        <text x="378" y="103" text-anchor="middle" font-size="11" fill="#fff">0.6</text>
+        <rect x="402" y="84" width="36" height="28" rx="4" fill="#444"/>
+        <text x="420" y="103" text-anchor="middle" font-size="11" fill="#fff">1.4</text>
+        <rect x="444" y="84" width="36" height="28" rx="4" fill="#444"/>
+        <text x="462" y="103" text-anchor="middle" font-size="11" fill="#fff">2.4</text>
+        <rect x="486" y="84" width="36" height="28" rx="4" fill="#444"/>
+        <text x="504" y="103" text-anchor="middle" font-size="11" fill="#fff">1.0</text>
+
+        <text x="430" y="148" text-anchor="middle" font-size="11" fill="#1a1a1a">4 operaciones en 1 ciclo SIMD</text>
+
+        <defs>
+          <marker id="arr2" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto">
+            <path d="M0,0 L8,0 L4,8 z" fill="#1a1a1a"/>
+          </marker>
+        </defs>
+      </svg>
+      <figcaption>SIMD (AVX2) ejecuta 4–8 multiplicaciones en paralelo con una sola instrucción del procesador.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ── KV Cache ── -->
+  <section>
+    <h2>KV Cache: memoria de conversación eficiente</h2>
+    <p>
+      En la arquitectura Transformer, cada token debe "atender" a todos los tokens anteriores.
+      El <strong>KV Cache</strong> (Key-Value Cache) guarda los vectores K y V calculados
+      para cada token ya procesado, evitando recalcularlos en cada turno:
+    </p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 680 180" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+        <rect width="680" height="180" fill="#fafafa" rx="8"/>
+
+        <!-- Turno 1 -->
+        <text x="90" y="22" text-anchor="middle" font-size="11" font-weight="600" fill="#1a1a1a">Turno 1</text>
+        <rect x="20" y="30" width="140" height="26" rx="5" fill="#1a1a1a"/>
+        <text x="90" y="48" text-anchor="middle" font-size="11" fill="#fff">prompt del usuario</text>
+        <rect x="20" y="62" width="140" height="26" rx="5" fill="#3a3a3a"/>
+        <text x="90" y="80" text-anchor="middle" font-size="11" fill="#fff">respuesta generada</text>
+        <rect x="20" y="94" width="140" height="26" rx="5" fill="#666" stroke="#888" stroke-width="1"/>
+        <text x="90" y="112" text-anchor="middle" font-size="11" fill="#fff">KV cache guardado →</text>
+
+        <!-- Turno 2 -->
+        <text x="340" y="22" text-anchor="middle" font-size="11" font-weight="600" fill="#1a1a1a">Turno 2</text>
+        <rect x="200" y="94" width="140" height="26" rx="5" fill="#888" stroke="#aaa" stroke-width="1" stroke-dasharray="3"/>
+        <text x="270" y="112" text-anchor="middle" font-size="11" fill="#fff">KV cache leído ←</text>
+        <rect x="200" y="30" width="140" height="26" rx="5" fill="#1a1a1a"/>
+        <text x="270" y="48" text-anchor="middle" font-size="11" fill="#fff">nueva pregunta</text>
+        <rect x="200" y="62" width="140" height="26" rx="5" fill="#3a3a3a"/>
+        <text x="270" y="80" text-anchor="middle" font-size="11" fill="#fff">respuesta generada</text>
+
+        <!-- Flecha KV -->
+        <line x1="160" y1="107" x2="198" y2="107" stroke="#888" stroke-width="1.5" stroke-dasharray="4" marker-end="url(#arrD)"/>
+
+        <!-- Turno 3 -->
+        <text x="590" y="22" text-anchor="middle" font-size="11" font-weight="600" fill="#1a1a1a">Turno 3</text>
+        <rect x="450" y="94" width="140" height="26" rx="5" fill="#888" stroke="#aaa" stroke-width="1" stroke-dasharray="3"/>
+        <text x="520" y="112" text-anchor="middle" font-size="11" fill="#fff">KV cache leído ←</text>
+        <rect x="450" y="30" width="140" height="26" rx="5" fill="#1a1a1a"/>
+        <text x="520" y="48" text-anchor="middle" font-size="11" fill="#fff">nueva pregunta</text>
+        <rect x="450" y="62" width="140" height="26" rx="5" fill="#3a3a3a"/>
+        <text x="520" y="80" text-anchor="middle" font-size="11" fill="#fff">respuesta generada</text>
+
+        <!-- Flecha KV 2 -->
+        <line x1="340" y1="107" x2="448" y2="107" stroke="#888" stroke-width="1.5" stroke-dasharray="4" marker-end="url(#arrD)"/>
+
+        <!-- leyenda -->
+        <text x="90" y="150" text-anchor="middle" font-size="11" fill="#1a1a1a">nuevo cálculo</text>
+        <text x="90" y="164" text-anchor="middle" font-size="10" fill="#6b6b6b">(costoso)</text>
+        <text x="340" y="150" text-anchor="middle" font-size="11" fill="#888">caché reutilizado</text>
+        <text x="340" y="164" text-anchor="middle" font-size="10" fill="#6b6b6b">(barato)</text>
+        <text x="520" y="150" text-anchor="middle" font-size="11" fill="#888">conversación fluida</text>
+        <text x="520" y="164" text-anchor="middle" font-size="10" fill="#6b6b6b">sin recalcular turnos anteriores</text>
+
+        <defs>
+          <marker id="arrD" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#888"/>
+          </marker>
+        </defs>
+      </svg>
+      <figcaption>El KV Cache se almacena en VRAM entre turnos: solo se recalcula lo nuevo.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ── Streaming ── -->
+  <section>
+    <h2>Streaming: por qué el texto aparece letra a letra</h2>
+    <p>
+      <code>llama.cpp</code> genera los tokens de uno en uno. En lugar de esperar a tener
+      la respuesta completa, los emite en tiempo real a medida que los produce. Ollama
+      los reenvía al cliente — de ahí el efecto de "máquina de escribir" que ves en
+      cualquier interfaz de chat local.
+    </p>
+
+    <div class="terminal">
+      <div><span class="prompt">$ </span><span class="cmd">ollama run</span> <span class="arg">llama3.2</span> <span class="flag">"¿Qué es un transformer?"</span></div>
+      <div>&nbsp;</div>
+      <div><span class="match">Un</span><span class="cmd"> transformer</span> es<span class="match"> una</span> arquitectura de red neural...</div>
+      <div><span class="line-num">← tokens llegando en tiempo real, uno por uno</span></div>
+    </div>
+  </section>
+
+  <!-- ── Por qué importa ── -->
+  <section>
+    <h2>¿Por qué importa que exista llama.cpp?</h2>
+    <div class="use-case-grid">
+      <div class="card">
+        <h3>Sin instalación compleja</h3>
+        <p>No necesitas instalar CUDA toolkit, Python, PyTorch ni configurar entornos virtuales. Un binario compilado y listo.</p>
+      </div>
+      <div class="card">
+        <h3>Privacidad total</h3>
+        <p>Los tokens nunca salen de tu máquina. No hay llamadas a APIs externas. Ideal para datos sensibles.</p>
+      </div>
+      <div class="card">
+        <h3>Sin coste por token</h3>
+        <p>Una vez descargado el modelo, puedes hacer millones de inferencias sin pagar por cada una.</p>
+      </div>
+      <div class="card">
+        <h3>Funciona sin internet</h3>
+        <p>Aviones, servidores aislados, entornos offline. Si el modelo está en disco, funciona.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>Parte de <strong>WikiJuanan</strong> — derivado de <code>notes/llama-cpp.md</code></p>
+  <p>Ver también: <a href="ollama.html">Ollama</a> · <a href="gguf.html">GGUF</a></p>
+  <p>Fuente: <a href="https://github.com/ggerganov/llama.cpp">github.com/ggerganov/llama.cpp</a></p>
+</footer>
+
+</body>
+</html>

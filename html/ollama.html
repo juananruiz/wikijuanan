@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ollama — Cómo funciona por dentro</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>Ollama</h1>
+  <p>Cómo funciona por dentro — del comando <code>ollama run</code> a los pesos en VRAM</p>
+</header>
+
+<main>
+
+  <!-- ── Qué es ── -->
+  <section>
+    <h2>¿Qué es Ollama?</h2>
+    <p>
+      Ollama no es un modelo de IA. Es el <strong>programa que permite cargar, descargar
+      y ejecutar modelos de IA en tu propio ordenador</strong>. Un binario escrito en Go
+      que expone una API REST local y delega la matemática real a una biblioteca llamada
+      <code>llama.cpp</code>.
+    </p>
+    <div class="callout">
+      <strong>La analogía correcta</strong>
+      Docker gestiona contenedores. Ollama gestiona modelos de lenguaje.
+      El "contenedor" es el archivo <code>.gguf</code>; Docker es Ollama; tu app es el
+      cliente que consume la API en <code>localhost:11434</code>.
+    </div>
+  </section>
+
+  <!-- ── Arquitectura de 3 capas ── -->
+  <section>
+    <h2>Arquitectura de tres capas</h2>
+    <p>
+      Cuando escribes <code>ollama run mistral</code>, entran en juego tres componentes
+      que operan en cascada:
+    </p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 680 340" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+        <rect width="680" height="340" fill="#fafafa" rx="8"/>
+
+        <!-- Capa 1: Cliente -->
+        <rect x="220" y="20" width="240" height="60" rx="8" fill="#fff" stroke="#1a1a1a" stroke-width="2"/>
+        <text x="340" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#1a1a1a">Cliente</text>
+        <text x="340" y="65" text-anchor="middle" font-size="11" fill="#6b6b6b">CLI · SDK · curl · OpenWebUI…</text>
+
+        <!-- flecha 1→2 -->
+        <line x1="340" y1="80" x2="340" y2="108" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arrV)"/>
+        <text x="355" y="98" font-size="11" fill="#6b6b6b">HTTP/JSON</text>
+
+        <!-- Capa 2: Daemon -->
+        <rect x="180" y="110" width="320" height="80" rx="8" fill="#fff" stroke="#1a1a1a" stroke-width="2"/>
+        <text x="340" y="136" text-anchor="middle" font-size="13" font-weight="700" fill="#1a1a1a">Ollama Daemon</text>
+        <text x="340" y="155" text-anchor="middle" font-size="11" fill="#6b6b6b">Escrito en Go · API REST en :11434</text>
+        <text x="340" y="172" text-anchor="middle" font-size="11" fill="#6b6b6b">Descarga modelos · Gestiona VRAM</text>
+
+        <!-- flecha 2→3 -->
+        <line x1="340" y1="190" x2="340" y2="218" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arrV)"/>
+        <text x="355" y="208" font-size="11" fill="#6b6b6b">tokens / pesos</text>
+
+        <!-- Capa 3: llama.cpp -->
+        <rect x="140" y="220" width="400" height="60" rx="8" fill="#1a1a1a"/>
+        <text x="340" y="246" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">llama.cpp</text>
+        <text x="340" y="265" text-anchor="middle" font-size="11" fill="#c0c0c0">Motor de inferencia C/C++ · SIMD · CUDA · ROCm · Metal</text>
+
+        <!-- flechas hacia hardware -->
+        <line x1="250" y1="280" x2="200" y2="300" stroke="#6b6b6b" stroke-width="1.5" marker-end="url(#arrG)"/>
+        <line x1="430" y1="280" x2="480" y2="300" stroke="#6b6b6b" stroke-width="1.5" marker-end="url(#arrG)"/>
+
+        <!-- Hardware GPU -->
+        <rect x="120" y="302" width="160" height="28" rx="5" fill="#e8e8e8" stroke="#b0b0b0" stroke-width="1"/>
+        <text x="200" y="321" text-anchor="middle" font-size="11" fill="#1a1a1a">VRAM GPU (primaria)</text>
+
+        <!-- Hardware CPU -->
+        <rect x="400" y="302" width="160" height="28" rx="5" fill="#f0f0f0" stroke="#c0c0c0" stroke-width="1" stroke-dasharray="4"/>
+        <text x="480" y="321" text-anchor="middle" font-size="11" fill="#6b6b6b">CPU RAM (fallback)</text>
+
+        <!-- Etiqueta disco -->
+        <text x="540" y="155" font-size="11" fill="#6b6b6b">~/.ollama/models</text>
+        <text x="540" y="170" font-size="11" fill="#6b6b6b">archivos .gguf</text>
+        <rect x="525" y="180" width="130" height="20" rx="4" fill="#f5f5f5" stroke="#e0e0e0" stroke-width="1"/>
+        <text x="590" y="194" text-anchor="middle" font-size="10" fill="#888">disco local</text>
+        <line x1="505" y1="155" x2="500" y2="150" stroke="#c0c0c0" stroke-width="1" stroke-dasharray="3"/>
+
+        <defs>
+          <marker id="arrV" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto">
+            <path d="M0,0 L8,0 L4,8 z" fill="#1a1a1a"/>
+          </marker>
+          <marker id="arrG" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto">
+            <path d="M0,0 L8,0 L4,8 z" fill="#6b6b6b"/>
+          </marker>
+        </defs>
+      </svg>
+      <figcaption>Las tres capas de Ollama: cliente → daemon → llama.cpp → hardware.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ── Flujo de una inferencia ── -->
+  <section>
+    <h2>Flujo paso a paso: de tu comando a la respuesta</h2>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 680 120" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+        <rect width="680" height="120" fill="#fafafa" rx="8"/>
+
+        <!-- Paso 1 -->
+        <rect x="10" y="30" width="100" height="50" rx="6" fill="#fff" stroke="#e6e6e6" stroke-width="1.5"/>
+        <text x="60" y="52" text-anchor="middle" font-size="11" font-weight="600" fill="#1a1a1a">1 Validar</text>
+        <text x="60" y="68" text-anchor="middle" font-size="10" fill="#6b6b6b">¿modelo en</text>
+        <text x="60" y="82" text-anchor="middle" font-size="10" fill="#6b6b6b">caché local?</text>
+
+        <line x1="110" y1="55" x2="128" y2="55" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#a)"/>
+
+        <!-- Paso 2 -->
+        <rect x="130" y="30" width="100" height="50" rx="6" fill="#fff" stroke="#e6e6e6" stroke-width="1.5"/>
+        <text x="180" y="52" text-anchor="middle" font-size="11" font-weight="600" fill="#1a1a1a">2 Reservar</text>
+        <text x="180" y="68" text-anchor="middle" font-size="10" fill="#6b6b6b">espacio VRAM</text>
+        <text x="180" y="82" text-anchor="middle" font-size="10" fill="#6b6b6b">o RAM</text>
+
+        <line x1="230" y1="55" x2="248" y2="55" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#a)"/>
+
+        <!-- Paso 3 -->
+        <rect x="250" y="30" width="100" height="50" rx="6" fill="#fff" stroke="#e6e6e6" stroke-width="1.5"/>
+        <text x="300" y="52" text-anchor="middle" font-size="11" font-weight="600" fill="#1a1a1a">3 Cargar</text>
+        <text x="300" y="68" text-anchor="middle" font-size="10" fill="#6b6b6b">pesos .gguf</text>
+        <text x="300" y="82" text-anchor="middle" font-size="10" fill="#6b6b6b">en memoria</text>
+
+        <line x1="350" y1="55" x2="368" y2="55" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#a)"/>
+
+        <!-- Paso 4 -->
+        <rect x="370" y="30" width="100" height="50" rx="6" fill="#fff" stroke="#e6e6e6" stroke-width="1.5"/>
+        <text x="420" y="52" text-anchor="middle" font-size="11" font-weight="600" fill="#1a1a1a">4 Inferencia</text>
+        <text x="420" y="68" text-anchor="middle" font-size="10" fill="#6b6b6b">token por</text>
+        <text x="420" y="82" text-anchor="middle" font-size="10" fill="#6b6b6b">token</text>
+
+        <line x1="470" y1="55" x2="488" y2="55" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#a)"/>
+
+        <!-- Paso 5 -->
+        <rect x="490" y="30" width="100" height="50" rx="6" fill="#1a1a1a"/>
+        <text x="540" y="52" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">5 Streaming</text>
+        <text x="540" y="68" text-anchor="middle" font-size="10" fill="#c0c0c0">tokens en</text>
+        <text x="540" y="82" text-anchor="middle" font-size="10" fill="#c0c0c0">tiempo real</text>
+
+        <!-- nota descarga -->
+        <text x="60" y="108" text-anchor="middle" font-size="10" fill="#6b6b6b">↓ si no → descarga</text>
+
+        <defs>
+          <marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#1a1a1a"/>
+          </marker>
+        </defs>
+      </svg>
+      <figcaption>Del comando <code>ollama run</code> al primer token: 5 etapas internas.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ── KV Cache ── -->
+  <section>
+    <h2>KV Cache: por qué las respuestas largas no se ralentizan</h2>
+    <p>
+      En una conversación, el modelo necesita "leer" todos los mensajes anteriores para generar
+      el siguiente. Sin optimización, el coste crecería cuadraticamente. El <strong>KV Cache</strong>
+      evita esto guardando los estados intermedios calculados (las matrices Key y Value de la atención):
+    </p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 680 160" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+        <rect width="680" height="160" fill="#fafafa" rx="8"/>
+
+        <!-- Sin KV Cache -->
+        <text x="165" y="25" text-anchor="middle" font-size="12" font-weight="600" fill="#6b6b6b">Sin KV Cache</text>
+        <rect x="20" y="35" width="80" height="22" rx="4" fill="#e8e8e8" stroke="#c0c0c0" stroke-width="1"/>
+        <text x="60" y="51" text-anchor="middle" font-size="10" fill="#555">turno 1</text>
+        <rect x="20" y="67" width="140" height="22" rx="4" fill="#e8e8e8" stroke="#c0c0c0" stroke-width="1"/>
+        <text x="90" y="83" text-anchor="middle" font-size="10" fill="#555">turno 1 + turno 2</text>
+        <rect x="20" y="99" width="210" height="22" rx="4" fill="#e8e8e8" stroke="#c0c0c0" stroke-width="1"/>
+        <text x="125" y="115" text-anchor="middle" font-size="10" fill="#555">turno 1 + turno 2 + turno 3</text>
+        <text x="165" y="148" text-anchor="middle" font-size="11" fill="#b55">recalcula todo cada vez</text>
+
+        <!-- Separador -->
+        <line x1="340" y1="15" x2="340" y2="145" stroke="#e6e6e6" stroke-width="1.5" stroke-dasharray="4"/>
+
+        <!-- Con KV Cache -->
+        <text x="510" y="25" text-anchor="middle" font-size="12" font-weight="600" fill="#1a1a1a">Con KV Cache</text>
+        <rect x="360" y="35" width="80" height="22" rx="4" fill="#1a1a1a"/>
+        <text x="400" y="51" text-anchor="middle" font-size="10" fill="#fff">turno 1</text>
+        <text x="450" y="51" font-size="10" fill="#6b6b6b">→ se guarda en VRAM</text>
+
+        <rect x="360" y="67" width="50" height="22" rx="4" fill="#e0e0e0" stroke="#bbb" stroke-width="1"/>
+        <text x="385" y="83" text-anchor="middle" font-size="10" fill="#888">cache</text>
+        <text x="420" y="83" font-size="10" fill="#1a1a1a">+</text>
+        <rect x="430" y="67" width="80" height="22" rx="4" fill="#1a1a1a"/>
+        <text x="470" y="83" text-anchor="middle" font-size="10" fill="#fff">turno 2</text>
+
+        <rect x="360" y="99" width="50" height="22" rx="4" fill="#e0e0e0" stroke="#bbb" stroke-width="1"/>
+        <text x="385" y="115" text-anchor="middle" font-size="10" fill="#888">cache</text>
+        <text x="420" y="115" font-size="10" fill="#1a1a1a">+</text>
+        <rect x="430" y="99" width="80" height="22" rx="4" fill="#1a1a1a"/>
+        <text x="470" y="115" text-anchor="middle" font-size="10" fill="#fff">turno 3</text>
+
+        <text x="510" y="148" text-anchor="middle" font-size="11" fill="#1a1a1a">solo procesa lo nuevo</text>
+      </svg>
+      <figcaption>El KV Cache elimina el recálculo: cada turno solo procesa los tokens nuevos.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ── GGUF y cuantización ── -->
+  <section>
+    <h2>GGUF: modelos grandes en hardware pequeño</h2>
+    <p>
+      Los modelos originales usan parámetros de 16 bits por valor. La <strong>cuantización</strong>
+      los comprime a 4–8 bits con pérdida mínima de calidad. El formato GGUF integra esta compresión:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Nivel</th>
+          <th>Bits/peso</th>
+          <th>Modelo 7B en disco</th>
+          <th>Calidad</th>
+          <th>Cuándo usarlo</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>Q2_K</code></td>
+          <td>~2.5</td>
+          <td>~2.8 GB</td>
+          <td>Baja</td>
+          <td>Hardware muy limitado</td>
+        </tr>
+        <tr>
+          <td><code>Q4_K_M</code></td>
+          <td>~4.8</td>
+          <td>~4.1 GB</td>
+          <td>Buena</td>
+          <td>Uso habitual recomendado</td>
+        </tr>
+        <tr>
+          <td><code>Q5_K_M</code></td>
+          <td>~5.7</td>
+          <td>~4.8 GB</td>
+          <td>Muy buena</td>
+          <td>Si tienes 8+ GB VRAM</td>
+        </tr>
+        <tr>
+          <td><code>Q8_0</code></td>
+          <td>8</td>
+          <td>~7.7 GB</td>
+          <td>Casi perfecta</td>
+          <td>Máxima calidad local</td>
+        </tr>
+        <tr>
+          <td><code>F16</code></td>
+          <td>16</td>
+          <td>~14 GB</td>
+          <td>Original</td>
+          <td>Fine-tuning / evaluación</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <strong>Regla práctica</strong>
+      <code>Q4_K_M</code> es el equilibrio habitual: cabe en una laptop con 8 GB de RAM
+      y mantiene una calidad casi indistinguible del modelo original para uso conversacional.
+    </div>
+  </section>
+
+  <!-- ── Modelfiles ── -->
+  <section>
+    <h2>Modelfiles: el Dockerfile de los modelos</h2>
+    <p>
+      Igual que Docker usa un <code>Dockerfile</code> para definir un contenedor,
+      Ollama usa un <strong>Modelfile</strong> para personalizar un modelo sin reemplazarlo:
+    </p>
+
+    <div class="terminal">
+      <div><span class="prompt"># Modelfile de ejemplo</span></div>
+      <div><span class="cmd">FROM</span> <span class="arg">llama3.2</span></div>
+      <div>&nbsp;</div>
+      <div><span class="cmd">SYSTEM</span> <span class="arg">"Eres un asistente experto en Python.</span></div>
+      <div><span class="arg">        Responde siempre en español y con ejemplos de código."</span></div>
+      <div>&nbsp;</div>
+      <div><span class="cmd">PARAMETER</span> <span class="flag">temperature</span> <span class="arg">0.7</span></div>
+      <div><span class="cmd">PARAMETER</span> <span class="flag">num_ctx</span> <span class="arg">8192</span></div>
+    </div>
+
+    <div class="terminal">
+      <div><span class="prompt">$ </span><span class="cmd">ollama create</span> <span class="arg">mi-asistente-python</span> <span class="flag">-f</span> <span class="arg">./Modelfile</span></div>
+      <div><span class="prompt">$ </span><span class="cmd">ollama run</span> <span class="arg">mi-asistente-python</span></div>
+    </div>
+  </section>
+
+  <!-- ── API compatible con OpenAI ── -->
+  <section>
+    <h2>API compatible con OpenAI</h2>
+    <p>
+      La API de Ollama en <code>:11434</code> replica los endpoints de OpenAI.
+      Puedes usar cualquier cliente o biblioteca que hable con OpenAI apuntándola a Ollama:
+    </p>
+
+    <div class="terminal">
+      <div><span class="prompt"># Con curl — igual que OpenAI</span></div>
+      <div><span class="cmd">curl</span> <span class="arg">http://localhost:11434/v1/chat/completions</span> \</div>
+      <div>  <span class="flag">-H</span> <span class="arg">"Content-Type: application/json"</span> \</div>
+      <div>  <span class="flag">-d</span> <span class="arg">'{"model": "llama3.2", "messages": [{"role": "user", "content": "Hola"}]}'</span></div>
+    </div>
+
+    <div class="terminal">
+      <div><span class="prompt"># Con el SDK de Python de OpenAI</span></div>
+      <div><span class="cmd">from</span> <span class="arg">openai</span> <span class="cmd">import</span> <span class="arg">OpenAI</span></div>
+      <div>&nbsp;</div>
+      <div>client = OpenAI(</div>
+      <div>    base_url=<span class="arg">"http://localhost:11434/v1"</span>,</div>
+      <div>    api_key=<span class="arg">"ollama"</span>  <span class="prompt"># no hace falta una real</span></div>
+      <div>)</div>
+    </div>
+  </section>
+
+  <!-- ── Comandos ── -->
+  <section>
+    <h2>Comandos esenciales</h2>
+    <table>
+      <thead>
+        <tr><th>Comando</th><th>Qué hace</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>ollama serve</code></td><td>Arranca el daemon (suele iniciarse automáticamente)</td></tr>
+        <tr><td><code>ollama run &lt;modelo&gt;</code></td><td>Descarga (si es necesario) y abre chat interactivo</td></tr>
+        <tr><td><code>ollama pull &lt;modelo&gt;</code></td><td>Solo descarga el modelo al disco</td></tr>
+        <tr><td><code>ollama list</code></td><td>Lista los modelos instalados localmente</td></tr>
+        <tr><td><code>ollama ps</code></td><td>Muestra modelos activos en memoria ahora mismo</td></tr>
+        <tr><td><code>ollama rm &lt;modelo&gt;</code></td><td>Elimina el modelo y libera VRAM/disco</td></tr>
+        <tr><td><code>ollama show &lt;modelo&gt;</code></td><td>Información del modelo: arquitectura, cuantización, contexto</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+</main>
+
+<footer>
+  <p>Parte de <strong>WikiJuanan</strong> — páginas derivadas de <code>notes/ollama.md</code>, <code>notes/llama-cpp.md</code>, <code>notes/gguf.md</code></p>
+  <p>Fuentes: <a href="https://ollama.com">ollama.com</a> · <a href="https://github.com/ggerganov/llama.cpp">llama.cpp</a></p>
+</footer>
+
+</body>
+</html>

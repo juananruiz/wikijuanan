@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ripgrep (rg) — Guía didáctica</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>Ripgrep <code>rg</code></h1>
+  <p>Búsqueda de texto ultrarrápida en archivos — la alternativa moderna a <code>grep</code></p>
+</header>
+
+<main>
+
+  <!-- ── ¿Qué es? ── -->
+  <section>
+    <h2>¿Qué es ripgrep?</h2>
+    <p>
+      Ripgrep es una herramienta de línea de comandos que busca un patrón de texto
+      dentro de todos los archivos de un directorio y sus subcarpetas. Hace lo mismo
+      que <code>grep -r</code>, pero <strong>mucho más rápido</strong> y con más inteligencia
+      por defecto: respeta <code>.gitignore</code>, salta archivos binarios y omite
+      directorios ocultos sin que tengas que pedírselo.
+    </p>
+    <div class="callout">
+      <strong>Regla de oro</strong>
+      Si ya usas <code>grep</code>, ripgrep hace lo mismo con la misma sintaxis de expresiones
+      regulares — solo que más rápido y sin configuración extra.
+    </div>
+  </section>
+
+  <!-- ── Por qué es tan rápido ── -->
+  <section>
+    <h2>¿Por qué es tan rápido?</h2>
+    <p>Ripgrep combina tres factores que lo hacen destacar frente a sus alternativas:</p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 680 260" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+        <!-- Fondo -->
+        <rect width="680" height="260" fill="#fafafa" rx="8"/>
+
+        <!-- Título -->
+        <text x="340" y="30" text-anchor="middle" font-size="13" font-weight="600" fill="#1a1a1a">Velocidad comparativa (búsqueda en repositorio típico)</text>
+
+        <!-- Etiquetas herramientas -->
+        <text x="90" y="72"  text-anchor="end" font-size="13" fill="#1a1a1a" font-weight="600">rg</text>
+        <text x="90" y="122" text-anchor="end" font-size="13" fill="#6b6b6b">ag</text>
+        <text x="90" y="172" text-anchor="end" font-size="13" fill="#6b6b6b">ack</text>
+        <text x="90" y="222" text-anchor="end" font-size="13" fill="#6b6b6b">grep -r</text>
+
+        <!-- Barras -->
+        <!-- rg: 95% -->
+        <rect x="100" y="56" width="532" height="22" rx="3" fill="#1a1a1a"/>
+        <text x="638" y="72" font-size="12" fill="#1a1a1a" font-weight="600">~0.3s</text>
+
+        <!-- ag: 45% -->
+        <rect x="100" y="106" width="252" height="22" rx="3" fill="#b0b0b0"/>
+        <text x="358" y="122" font-size="12" fill="#6b6b6b">~0.7s</text>
+
+        <!-- ack: 20% -->
+        <rect x="100" y="156" width="112" height="22" rx="3" fill="#c8c8c8"/>
+        <text x="218" y="172" font-size="12" fill="#6b6b6b">~2.1s</text>
+
+        <!-- grep: 8% -->
+        <rect x="100" y="206" width="45" height="22" rx="3" fill="#d8d8d8"/>
+        <text x="151" y="222" font-size="12" fill="#6b6b6b">~5.8s</text>
+
+        <!-- nota -->
+        <text x="340" y="252" text-anchor="middle" font-size="11" fill="#6b6b6b">Tiempos ilustrativos. Varían según hardware y repositorio.</text>
+      </svg>
+      <figcaption>Ripgrep es sistemáticamente 5–20× más rápido que grep en repositorios reales.</figcaption>
+    </figure>
+
+    <ul>
+      <li><strong>Escrito en Rust</strong> — compilado a código máquina optimizado, sin overhead de VM ni intérprete</li>
+      <li><strong>Algoritmo SIMD</strong> — aprovecha instrucciones del procesador para comparar múltiples bytes a la vez</li>
+      <li><strong>E/S paralela</strong> — lee varios archivos simultáneamente usando hilos del sistema</li>
+    </ul>
+  </section>
+
+  <!-- ── Pipeline de filtrado ── -->
+  <section>
+    <h2>Inteligencia por defecto: el pipeline de filtrado</h2>
+    <p>
+      Antes de buscar en un archivo, ripgrep lo pasa por una cadena de filtros.
+      Solo llega a la búsqueda real lo que merece la pena leer:
+    </p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 680 200" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+        <rect width="680" height="200" fill="#fafafa" rx="8"/>
+
+        <!-- Cajas de filtro -->
+        <!-- 1: .gitignore -->
+        <rect x="20"  y="70" width="130" height="56" rx="6" fill="#fff" stroke="#e6e6e6" stroke-width="1.5"/>
+        <text x="85"  y="95"  text-anchor="middle" font-size="12" font-weight="600" fill="#1a1a1a">.gitignore</text>
+        <text x="85"  y="113" text-anchor="middle" font-size="11" fill="#6b6b6b">omite node_modules,</text>
+        <text x="85"  y="128" text-anchor="middle" font-size="11" fill="#6b6b6b">dist, .env…</text>
+
+        <!-- flecha 1→2 -->
+        <line x1="150" y1="98" x2="178" y2="98" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+        <!-- 2: ocultos -->
+        <rect x="180" y="70" width="130" height="56" rx="6" fill="#fff" stroke="#e6e6e6" stroke-width="1.5"/>
+        <text x="245" y="95"  text-anchor="middle" font-size="12" font-weight="600" fill="#1a1a1a">Ocultos</text>
+        <text x="245" y="113" text-anchor="middle" font-size="11" fill="#6b6b6b">omite .git/, .DS_Store,</text>
+        <text x="245" y="128" text-anchor="middle" font-size="11" fill="#6b6b6b">cualquier .carpeta</text>
+
+        <!-- flecha 2→3 -->
+        <line x1="310" y1="98" x2="338" y2="98" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+        <!-- 3: binarios -->
+        <rect x="340" y="70" width="130" height="56" rx="6" fill="#fff" stroke="#e6e6e6" stroke-width="1.5"/>
+        <text x="405" y="95"  text-anchor="middle" font-size="12" font-weight="600" fill="#1a1a1a">Binarios</text>
+        <text x="405" y="113" text-anchor="middle" font-size="11" fill="#6b6b6b">omite imágenes,</text>
+        <text x="405" y="128" text-anchor="middle" font-size="11" fill="#6b6b6b">ejecutables, .zip…</text>
+
+        <!-- flecha 3→4 -->
+        <line x1="470" y1="98" x2="498" y2="98" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+        <!-- 4: búsqueda -->
+        <rect x="500" y="60" width="158" height="76" rx="6" fill="#1a1a1a"/>
+        <text x="579" y="93"  text-anchor="middle" font-size="12" font-weight="600" fill="#fff">Búsqueda</text>
+        <text x="579" y="111" text-anchor="middle" font-size="11" fill="#e0e0e0">regex / literal</text>
+        <text x="579" y="126" text-anchor="middle" font-size="11" fill="#e0e0e0">en texto plano</text>
+
+        <!-- Label inicio -->
+        <text x="85" y="58" text-anchor="middle" font-size="11" fill="#6b6b6b">Todos los archivos</text>
+        <line x1="85" y1="62" x2="85" y2="70" stroke="#6b6b6b" stroke-width="1" stroke-dasharray="3"/>
+
+        <!-- Flechas de descarte -->
+        <text x="85"  y="148" text-anchor="middle" font-size="11" fill="#6b6b6b">✗ descarta</text>
+        <text x="245" y="148" text-anchor="middle" font-size="11" fill="#6b6b6b">✗ descarta</text>
+        <text x="405" y="148" text-anchor="middle" font-size="11" fill="#6b6b6b">✗ descarta</text>
+
+        <!-- nota -->
+        <text x="340" y="185" text-anchor="middle" font-size="11" fill="#6b6b6b">Cada filtro reduce drásticamente el conjunto antes de que comience la búsqueda real.</text>
+
+        <!-- Definición flecha -->
+        <defs>
+          <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#1a1a1a"/>
+          </marker>
+        </defs>
+      </svg>
+      <figcaption>El pipeline de filtrado de ripgrep: descarta lo que no merece buscarse antes de empezar.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ── Anatomía del comando ── -->
+  <section>
+    <h2>Anatomía de un comando</h2>
+    <p>Desglose de un comando típico con flags comunes:</p>
+
+    <div class="cmd-anatomy">
+      <span class="part cmd-name">rg<span class="cmd-label">herramienta</span></span>&nbsp;
+      <span class="part cmd-flag">-t js<span class="cmd-label">tipo de archivo</span></span>&nbsp;
+      <span class="part cmd-flag">-i<span class="cmd-label">sin distinción may/min</span></span>&nbsp;
+      <span class="part cmd-pattern">"useState"<span class="cmd-label">patrón a buscar</span></span>&nbsp;
+      <span class="part cmd-path">./src<span class="cmd-label">directorio</span></span>
+    </div>
+
+    <p>Lo que hace este comando: busca la cadena <code>useState</code> (sin importar mayúsculas)
+    solo en archivos <code>.js</code> y <code>.jsx</code> dentro de <code>./src/</code>.</p>
+  </section>
+
+  <!-- ── Ejemplos ── -->
+  <section>
+    <h2>Ejemplos en la práctica</h2>
+
+    <h3>Búsqueda básica</h3>
+    <div class="terminal">
+      <div><span class="prompt">$ </span><span class="cmd">rg</span> <span class="arg">error</span></div>
+      <div>&nbsp;</div>
+      <div><span class="filename">src/api.js</span></div>
+      <div><span class="line-num">42:</span> throw new <span class="match">Error</span>("conexión rechazada");</div>
+      <div><span class="line-num">87:</span> console.<span class="match">error</span>("timeout al conectar");</div>
+      <div>&nbsp;</div>
+      <div><span class="filename">logs/app.log</span></div>
+      <div><span class="line-num">1024:</span> [FATAL] <span class="match">error</span>: fallo en validación</div>
+    </div>
+
+    <h3>Solo en archivos JavaScript, ignorando mayúsculas</h3>
+    <div class="terminal">
+      <div><span class="prompt">$ </span><span class="cmd">rg</span> <span class="flag">-t js -i</span> <span class="arg">"usestate"</span></div>
+      <div>&nbsp;</div>
+      <div><span class="filename">src/components/Counter.jsx</span></div>
+      <div><span class="line-num">3:</span> import { <span class="match">useState</span> } from 'react';</div>
+    </div>
+
+    <h3>Excluir una ruta</h3>
+    <div class="terminal">
+      <div><span class="prompt">$ </span><span class="cmd">rg</span> <span class="arg">"TODO"</span> <span class="flag">--glob "!tests/**"</span></div>
+    </div>
+
+    <h3>Mostrar solo el nombre de los archivos con coincidencias</h3>
+    <div class="terminal">
+      <div><span class="prompt">$ </span><span class="cmd">rg</span> <span class="flag">-l</span> <span class="arg">"deprecated"</span></div>
+      <div>src/utils/legacy.js</div>
+      <div>docs/api-v1.md</div>
+    </div>
+  </section>
+
+  <!-- ── Comparativa ── -->
+  <section>
+    <h2>ripgrep vs grep: equivalencias</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Tarea</th>
+          <th><code>grep</code> clásico</th>
+          <th><code>rg</code> equivalente</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Búsqueda recursiva</td>
+          <td><code>grep -r "texto" .</code></td>
+          <td><code>rg "texto"</code></td>
+        </tr>
+        <tr>
+          <td>Sin distinción may/min</td>
+          <td><code>grep -ri "texto" .</code></td>
+          <td><code>rg -i "texto"</code></td>
+        </tr>
+        <tr>
+          <td>Solo un tipo de archivo</td>
+          <td><code>grep -r --include="*.py" "texto" .</code></td>
+          <td><code>rg -t py "texto"</code></td>
+        </tr>
+        <tr>
+          <td>Número de línea</td>
+          <td><code>grep -rn "texto" .</code></td>
+          <td><code>rg -n "texto"</code> <em>(activo por defecto)</em></td>
+        </tr>
+        <tr>
+          <td>Solo nombres de archivo</td>
+          <td><code>grep -rl "texto" .</code></td>
+          <td><code>rg -l "texto"</code></td>
+        </tr>
+        <tr>
+          <td>Respetar .gitignore</td>
+          <td><em>no soportado nativamente</em></td>
+          <td>activo por defecto</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ── Instalación ── -->
+  <section>
+    <h2>Instalación</h2>
+    <div class="terminal">
+      <div><span class="prompt"># macOS</span></div>
+      <div><span class="cmd">brew install ripgrep</span></div>
+      <div>&nbsp;</div>
+      <div><span class="prompt"># Ubuntu / Debian</span></div>
+      <div><span class="cmd">sudo apt install ripgrep</span></div>
+      <div>&nbsp;</div>
+      <div><span class="prompt"># Windows (winget)</span></div>
+      <div><span class="cmd">winget install BurntSushi.ripgrep.MSVC</span></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>Parte de <strong>WikiJuanan</strong> — página derivada de <code>notes/ripgrep.md</code></p>
+  <p>Fuente: <a href="https://github.com/BurntSushi/ripgrep">github.com/BurntSushi/ripgrep</a></p>
+</footer>
+
+</body>
+</html>

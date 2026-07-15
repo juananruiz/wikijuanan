@@ -1,0 +1,184 @@
+/* WikiJuanan — estilo HTML compartido para outputs derivados.
+   Estética minimalista inspirada en thariqs.github.io/html-effectiveness:
+   monocromo, sans-serif de sistema, max-width estrecho, mucho aire. */
+
+:root {
+  --max-width: 720px;
+  --text: #1a1a1a;
+  --muted: #6b6b6b;
+  --border: #e6e6e6;
+  --accent: #0b66c2;
+  --bg: #ffffff;
+  --soft: #fafafa;
+  --code-bg: #f5f5f5;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.65;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* El contenedor genérico no aporta caja: el ancho lo fijan header/main/footer. */
+.container { display: contents; }
+
+header, main, footer {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+/* Cabecera plana, sin degradados ni bloque de color. */
+header {
+  background: none;
+  color: var(--text);
+  text-align: left;
+  padding-top: 64px;
+  padding-bottom: 24px;
+  margin-bottom: 40px;
+  border-bottom: 1px solid var(--border);
+}
+header h1 { font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; }
+header p { color: var(--muted); font-size: 1.05rem; margin-top: 8px; max-width: none; opacity: 1; }
+
+h2 {
+  font-size: 1.35rem; font-weight: 600; color: var(--text);
+  margin: 48px 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+}
+h3 { font-size: 1.1rem; font-weight: 600; margin: 24px 0 8px; color: var(--text); }
+
+section { margin-bottom: 40px; }
+p { margin-bottom: 16px; text-align: left; }
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+ul { padding-left: 22px; margin-bottom: 16px; }
+li { margin-bottom: 6px; }
+
+/* Tablas limpias, sin sombras ni cabecera de color. */
+table { width: 100%; border-collapse: collapse; margin: 24px 0; font-size: 0.95rem; box-shadow: none; }
+thead { background: none; color: var(--text); }
+th { text-align: left; font-weight: 600; padding: 10px 12px; border: none; border-bottom: 2px solid var(--text); }
+td { padding: 10px 12px; border: none; border-bottom: 1px solid var(--border); }
+tbody tr:nth-child(even) { background: none; }
+tbody tr:hover { background: var(--soft); }
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  background: var(--code-bg); padding: 2px 6px; border-radius: 4px; font-size: 0.9em;
+}
+
+figure { margin: 24px 0; text-align: left; }
+figure img { max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 6px; box-shadow: none; }
+figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 8px; font-style: normal; }
+
+/* Pie discreto, sin bloque de color. */
+footer {
+  background: none; color: var(--muted); text-align: left;
+  border-top: 1px solid var(--border);
+  margin-top: 64px; padding-top: 24px; padding-bottom: 64px; font-size: 0.9rem;
+}
+footer p + p { margin-top: 6px; opacity: 1; }
+.muted { color: var(--muted); font-size: 0.9rem; margin-top: 12px; }
+
+/* ── Componentes reutilizados por los outputs (reskin monocromo) ── */
+
+/* Comparación a dos columnas (html-vs-markdown). */
+.comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 24px; }
+.table-section, .use-case, .comparison > footer { grid-column: 1 / -1; }
+.column { display: flex; flex-direction: column; }
+.column-title, .section-title { font-weight: 600; margin-bottom: 12px; border: none; color: var(--text); }
+.html-title, .markdown-title { color: var(--text); }
+
+.advantages, .disadvantages {
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 16px 20px; margin-bottom: 16px; background: #fff;
+}
+.advantages { border-left: 3px solid var(--text); }
+.disadvantages { border-left: 3px solid var(--muted); }
+.advantages ul, .disadvantages ul { list-style: none; padding-left: 0; }
+.advantages li, .disadvantages li { padding-left: 18px; position: relative; }
+.advantages li::before, .disadvantages li::before { content: "▪"; position: absolute; left: 0; color: var(--muted); }
+
+/* Tarjetas y cajas de concepto. */
+.use-case-grid, .concept-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 16px 0; }
+.card, .concept-box {
+  background: #fff; border: 1px solid var(--border); border-left: 3px solid var(--text);
+  border-radius: 8px; padding: 20px;
+}
+.card:hover { box-shadow: none; transform: none; border-color: var(--muted); }
+.card h3, .concept-box h3 { margin-top: 0; }
+.card p, .concept-box p { color: var(--text); }
+
+/* Lista de referencias. */
+.reference-list { list-style: none; padding-left: 0; }
+.reference-list li {
+  border: 1px solid var(--border); border-left: 3px solid var(--text);
+  border-radius: 6px; padding: 14px 16px; margin-bottom: 12px; background: #fff;
+}
+.reference-list a { color: var(--accent); font-weight: 500; word-break: break-word; }
+.reference-list p { color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
+.reference-category {
+  color: var(--muted); font-weight: 600; font-size: 0.75rem;
+  text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px;
+}
+
+/* ── Terminal block ── */
+.terminal {
+  background: #1a1a1a; color: #e8e8e8;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88rem; line-height: 1.6;
+  padding: 20px 24px; border-radius: 8px; margin: 24px 0;
+  overflow-x: auto;
+}
+.terminal .prompt { color: var(--muted); user-select: none; }
+.terminal .cmd { color: #e8e8e8; }
+.terminal .arg { color: #b5d5f5; }
+.terminal .flag { color: #f5c97a; }
+.terminal .match { color: #a8e6a8; font-weight: 600; }
+.terminal .line-num { color: #888; }
+.terminal .filename { color: #c9a8f5; }
+
+/* ── Diagrama SVG ── */
+.diagram { margin: 32px 0; }
+.diagram svg { display: block; width: 100%; height: auto; }
+.diagram figcaption { color: var(--muted); font-size: 0.88rem; margin-top: 10px; }
+
+/* ── Anatomía de comando ── */
+.cmd-anatomy {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.05rem; background: var(--code-bg);
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 24px; margin: 24px 0; line-height: 2.2;
+}
+.cmd-anatomy .part { display: inline-block; position: relative; cursor: default; }
+.cmd-anatomy .cmd-name { color: #0b66c2; font-weight: 700; }
+.cmd-anatomy .cmd-pattern { color: #b5520b; font-weight: 600; }
+.cmd-anatomy .cmd-flag { color: #7a5c00; }
+.cmd-anatomy .cmd-path { color: #3a6b00; }
+.cmd-label {
+  display: block; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 0.72rem; color: var(--muted); font-weight: 500;
+  text-align: center; margin-top: 2px; letter-spacing: 0.01em;
+}
+
+/* ── Callout ── */
+.callout {
+  border-left: 3px solid var(--text); background: var(--soft);
+  border-radius: 0 6px 6px 0; padding: 14px 18px; margin: 20px 0;
+  font-size: 0.95rem;
+}
+.callout strong { display: block; margin-bottom: 4px; }
+
+@media (max-width: 640px) {
+  .comparison { grid-template-columns: 1fr; gap: 20px; }
+  header { padding-top: 40px; }
+  header h1 { font-size: 1.7rem; }
+}

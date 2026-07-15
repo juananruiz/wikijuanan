@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GGUF — Modelos grandes en hardware pequeño</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>GGUF</h1>
+  <p>El formato que hace posible correr un modelo de 70B parámetros en tu portátil</p>
+</header>
+
+<main>
+
+  <!-- ── Qué es ── -->
+  <section>
+    <h2>¿Qué es GGUF?</h2>
+    <p>
+      GGUF (GGML Unified Format) es el formato de archivo que usa <a href="llama-cpp.html">llama.cpp</a>
+      para almacenar y cargar modelos de lenguaje. Un archivo <code>.gguf</code> contiene
+      los pesos del modelo comprimidos mediante <strong>cuantización</strong>, junto con
+      metadatos que permiten cargarlo eficientemente en cualquier plataforma.
+    </p>
+    <div class="callout">
+      <strong>La analogía del MP3</strong>
+      Un archivo de audio WAV sin comprimir ocupa 10× más que un MP3 de calidad similar.
+      GGUF hace lo mismo con los pesos de un LLM: comprime de 16 bits a 4 bits por parámetro,
+      reduciendo el tamaño a ~25% con pérdida mínima de calidad perceptible.
+    </div>
+  </section>
+
+  <!-- ── Por qué la cuantización funciona ── -->
+  <section>
+    <h2>¿Por qué la cuantización funciona?</h2>
+    <p>
+      Los modelos de lenguaje tienen miles de millones de parámetros (pesos), cada uno
+      almacenado originalmente como un número de punto flotante de 16 bits. La cuantización
+      reduce la precisión de esos números:
+    </p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 680 200" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+        <rect width="680" height="200" fill="#fafafa" rx="8"/>
+
+        <!-- F16 -->
+        <text x="340" y="24" text-anchor="middle" font-size="12" font-weight="600" fill="#1a1a1a">Un peso del modelo: de 16 bits a 4 bits</text>
+
+        <!-- Representación F16 -->
+        <text x="40" y="55" font-size="11" font-weight="600" fill="#1a1a1a">F16 (original)</text>
+        <!-- 16 bits = 16 cuadraditos -->
+        <rect x="40"  y="62" width="16" height="16" rx="2" fill="#1a1a1a"/>
+        <rect x="60"  y="62" width="16" height="16" rx="2" fill="#3a3a3a"/>
+        <rect x="80"  y="62" width="16" height="16" rx="2" fill="#1a1a1a"/>
+        <rect x="100" y="62" width="16" height="16" rx="2" fill="#1a1a1a"/>
+        <rect x="120" y="62" width="16" height="16" rx="2" fill="#5a5a5a"/>
+        <rect x="140" y="62" width="16" height="16" rx="2" fill="#1a1a1a"/>
+        <rect x="160" y="62" width="16" height="16" rx="2" fill="#3a3a3a"/>
+        <rect x="180" y="62" width="16" height="16" rx="2" fill="#1a1a1a"/>
+        <rect x="200" y="62" width="16" height="16" rx="2" fill="#5a5a5a"/>
+        <rect x="220" y="62" width="16" height="16" rx="2" fill="#1a1a1a"/>
+        <rect x="240" y="62" width="16" height="16" rx="2" fill="#1a1a1a"/>
+        <rect x="260" y="62" width="16" height="16" rx="2" fill="#3a3a3a"/>
+        <rect x="280" y="62" width="16" height="16" rx="2" fill="#1a1a1a"/>
+        <rect x="300" y="62" width="16" height="16" rx="2" fill="#5a5a5a"/>
+        <rect x="320" y="62" width="16" height="16" rx="2" fill="#1a1a1a"/>
+        <rect x="340" y="62" width="16" height="16" rx="2" fill="#1a1a1a"/>
+        <text x="370" y="75" font-size="11" fill="#6b6b6b">0.3412628173828125</text>
+        <text x="40"  y="96" font-size="10" fill="#6b6b6b">16 bits · precisión exacta</text>
+
+        <!-- Flecha -->
+        <line x1="340" y1="110" x2="340" y2="128" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#dn)"/>
+        <text x="370" y="122" font-size="11" fill="#1a1a1a">cuantización Q4</text>
+
+        <!-- Q4 -->
+        <text x="40" y="148" font-size="11" font-weight="600" fill="#1a1a1a">Q4 (cuantizado)</text>
+        <rect x="40"  y="155" width="16" height="16" rx="2" fill="#1a1a1a"/>
+        <rect x="60"  y="155" width="16" height="16" rx="2" fill="#3a3a3a"/>
+        <rect x="80"  y="155" width="16" height="16" rx="2" fill="#1a1a1a"/>
+        <rect x="100" y="155" width="16" height="16" rx="2" fill="#5a5a5a"/>
+        <text x="370" y="168" font-size="11" fill="#6b6b6b">≈ 0.34 (4 niveles de precisión)</text>
+        <text x="40"  y="190" font-size="10" fill="#6b6b6b">4 bits · precisión reducida · ¼ del espacio</text>
+
+        <defs>
+          <marker id="dn" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto">
+            <path d="M0,0 L8,0 L4,8 z" fill="#1a1a1a"/>
+          </marker>
+        </defs>
+      </svg>
+      <figcaption>Cada peso pasa de 16 bits a 4 bits: el modelo ocupa 4× menos memoria con una aproximación.</figcaption>
+    </figure>
+
+    <p>
+      Funciona porque los pesos de un LLM bien entrenado siguen distribuciones suaves —
+      muchos valores son similares entre sí. La cuantización agrupa valores cercanos en
+      el mismo "cubo", perdiendo solo los decimales menos significativos.
+    </p>
+  </section>
+
+  <!-- ── Tabla de niveles ── -->
+  <section>
+    <h2>Niveles de cuantización: la guía de elección</h2>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 680 220" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+        <rect width="680" height="220" fill="#fafafa" rx="8"/>
+
+        <!-- Eje horizontal (calidad) -->
+        <line x1="40" y1="185" x2="640" y2="185" stroke="#1a1a1a" stroke-width="1.5"/>
+        <text x="40"  y="200" font-size="11" fill="#6b6b6b">← menor calidad</text>
+        <text x="520" y="200" font-size="11" fill="#1a1a1a">mayor calidad →</text>
+        <text x="340" y="212" text-anchor="middle" font-size="11" fill="#888">Calidad / Tamaño</text>
+
+        <!-- Barras por nivel -->
+        <!-- Q2_K -->
+        <rect x="50"  y="130" width="60" height="55" rx="4" fill="#d8d8d8"/>
+        <text x="80"  y="125" text-anchor="middle" font-size="11" font-weight="600" fill="#888">Q2_K</text>
+        <text x="80"  y="146" text-anchor="middle" font-size="10" fill="#888">2.5 b</text>
+        <text x="80"  y="160" text-anchor="middle" font-size="10" fill="#888">~2.8 GB</text>
+        <text x="80"  y="175" text-anchor="middle" font-size="10" fill="#888">7B</text>
+
+        <!-- Q3_K_M -->
+        <rect x="140" y="110" width="60" height="75" rx="4" fill="#c8c8c8"/>
+        <text x="170"  y="105" text-anchor="middle" font-size="11" font-weight="600" fill="#777">Q3_K_M</text>
+        <text x="170"  y="125" text-anchor="middle" font-size="10" fill="#888">3.5 b</text>
+        <text x="170"  y="140" text-anchor="middle" font-size="10" fill="#888">~3.3 GB</text>
+        <text x="170"  y="155" text-anchor="middle" font-size="10" fill="#888">7B</text>
+
+        <!-- Q4_K_M — recomendado -->
+        <rect x="230" y="80" width="70" height="105" rx="4" fill="#1a1a1a"/>
+        <text x="265" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#1a1a1a">Q4_K_M ★</text>
+        <text x="265" y="100" text-anchor="middle" font-size="10" fill="#fff">4.8 b</text>
+        <text x="265" y="115" text-anchor="middle" font-size="10" fill="#fff">~4.1 GB</text>
+        <text x="265" y="130" text-anchor="middle" font-size="10" fill="#c0c0c0">7B</text>
+        <text x="265" y="148" text-anchor="middle" font-size="10" fill="#a0a0a0">Recomendado</text>
+        <text x="265" y="163" text-anchor="middle" font-size="10" fill="#a0a0a0">para uso general</text>
+
+        <!-- Q5_K_M -->
+        <rect x="330" y="65" width="70" height="120" rx="4" fill="#3a3a3a"/>
+        <text x="365" y="58" text-anchor="middle" font-size="11" font-weight="600" fill="#1a1a1a">Q5_K_M</text>
+        <text x="365" y="85" text-anchor="middle" font-size="10" fill="#fff">5.7 b</text>
+        <text x="365" y="100" text-anchor="middle" font-size="10" fill="#fff">~4.8 GB</text>
+        <text x="365" y="115" text-anchor="middle" font-size="10" fill="#c0c0c0">7B</text>
+        <text x="365" y="133" text-anchor="middle" font-size="10" fill="#a0a0a0">Si tienes</text>
+        <text x="365" y="148" text-anchor="middle" font-size="10" fill="#a0a0a0">8+ GB VRAM</text>
+
+        <!-- Q8_0 -->
+        <rect x="430" y="45" width="70" height="140" rx="4" fill="#555"/>
+        <text x="465" y="38" text-anchor="middle" font-size="11" font-weight="600" fill="#1a1a1a">Q8_0</text>
+        <text x="465" y="65" text-anchor="middle" font-size="10" fill="#fff">8 b</text>
+        <text x="465" y="80" text-anchor="middle" font-size="10" fill="#fff">~7.7 GB</text>
+        <text x="465" y="95" text-anchor="middle" font-size="10" fill="#c0c0c0">7B</text>
+        <text x="465" y="113" text-anchor="middle" font-size="10" fill="#a0a0a0">Casi</text>
+        <text x="465" y="128" text-anchor="middle" font-size="10" fill="#a0a0a0">idéntico</text>
+        <text x="465" y="143" text-anchor="middle" font-size="10" fill="#a0a0a0">al original</text>
+
+        <!-- F16 -->
+        <rect x="530" y="20" width="70" height="165" rx="4" fill="#777" stroke="#555" stroke-width="1" stroke-dasharray="4"/>
+        <text x="565" y="13" text-anchor="middle" font-size="11" font-weight="600" fill="#6b6b6b">F16</text>
+        <text x="565" y="40" text-anchor="middle" font-size="10" fill="#ddd">16 b</text>
+        <text x="565" y="55" text-anchor="middle" font-size="10" fill="#ddd">~14 GB</text>
+        <text x="565" y="70" text-anchor="middle" font-size="10" fill="#bbb">7B</text>
+        <text x="565" y="90" text-anchor="middle" font-size="10" fill="#aaa">Formato</text>
+        <text x="565" y="105" text-anchor="middle" font-size="10" fill="#aaa">original</text>
+        <text x="565" y="120" text-anchor="middle" font-size="10" fill="#aaa">fine-tuning</text>
+      </svg>
+      <figcaption>A más bits por peso, mayor calidad y mayor tamaño. Q4_K_M es el punto óptimo para uso local.</figcaption>
+    </figure>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Nivel</th>
+          <th>Bits/peso</th>
+          <th>Modelo 7B</th>
+          <th>Modelo 13B</th>
+          <th>Cuándo elegirlo</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>Q2_K</code></td>
+          <td>~2.5</td>
+          <td>2.8 GB</td>
+          <td>5.2 GB</td>
+          <td>Hardware muy limitado, calidad baja</td>
+        </tr>
+        <tr>
+          <td><code>Q3_K_M</code></td>
+          <td>~3.5</td>
+          <td>3.3 GB</td>
+          <td>6.2 GB</td>
+          <td>4 GB RAM, calidad aceptable</td>
+        </tr>
+        <tr>
+          <td><strong><code>Q4_K_M</code> ★</strong></td>
+          <td>~4.8</td>
+          <td>4.1 GB</td>
+          <td>7.9 GB</td>
+          <td><strong>Uso general recomendado</strong></td>
+        </tr>
+        <tr>
+          <td><code>Q5_K_M</code></td>
+          <td>~5.7</td>
+          <td>4.8 GB</td>
+          <td>9.2 GB</td>
+          <td>8+ GB VRAM, mejor calidad</td>
+        </tr>
+        <tr>
+          <td><code>Q8_0</code></td>
+          <td>8</td>
+          <td>7.7 GB</td>
+          <td>14.7 GB</td>
+          <td>Máxima calidad local, evaluación</td>
+        </tr>
+        <tr>
+          <td><code>F16</code></td>
+          <td>16</td>
+          <td>14 GB</td>
+          <td>26 GB</td>
+          <td>Fine-tuning, no para inferencia diaria</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ── GGUF vs safetensors ── -->
+  <section>
+    <h2>GGUF vs safetensors: ¿por qué no se usa el formato de HuggingFace?</h2>
+    <p>
+      La mayoría de modelos se publican en HuggingFace en formato <strong>safetensors</strong>
+      (o PyTorch <code>.bin</code>). Estos formatos son excelentes para entrenamiento pero
+      no están pensados para inferencia local eficiente:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Característica</th>
+          <th>safetensors / .bin</th>
+          <th>GGUF</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Objetivo principal</td>
+          <td>Entrenamiento / fine-tuning</td>
+          <td>Inferencia local</td>
+        </tr>
+        <tr>
+          <td>Cuantización</td>
+          <td>No (requiere conversión)</td>
+          <td>Integrada en el archivo</td>
+        </tr>
+        <tr>
+          <td>Portabilidad</td>
+          <td>Depende del framework (PyTorch, JAX…)</td>
+          <td>Windows, macOS, Linux sin dependencias</td>
+        </tr>
+        <tr>
+          <td>Split GPU/CPU</td>
+          <td>No automático</td>
+          <td>llama.cpp lo gestiona solo</td>
+        </tr>
+        <tr>
+          <td>Tamaño típico 7B</td>
+          <td>~14 GB (F16)</td>
+          <td>~4 GB (Q4_K_M)</td>
+        </tr>
+        <tr>
+          <td>Requiere Python</td>
+          <td>Sí</td>
+          <td>No</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ── Split GPU/CPU ── -->
+  <section>
+    <h2>Split GPU/CPU: cuando el modelo no cabe entero en VRAM</h2>
+    <p>
+      Una ventaja única de GGUF + llama.cpp es que pueden partir el modelo entre la VRAM
+      de la GPU y la RAM de la CPU. Las capas de mayor impacto en rendimiento van a la
+      GPU; el resto a RAM:
+    </p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 680 170" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+        <rect width="680" height="170" fill="#fafafa" rx="8"/>
+
+        <!-- Etiqueta modelo -->
+        <text x="340" y="22" text-anchor="middle" font-size="12" font-weight="600" fill="#1a1a1a">Modelo 13B Q4_K_M (~7.9 GB) en GPU de 6 GB VRAM</text>
+
+        <!-- GPU (6 GB) -->
+        <rect x="40" y="35" width="280" height="80" rx="6" fill="#fff" stroke="#1a1a1a" stroke-width="2"/>
+        <text x="180" y="57" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">GPU VRAM · 6 GB</text>
+        <!-- Capas que caben -->
+        <rect x="55" y="65" width="36" height="36" rx="3" fill="#1a1a1a"/>
+        <text x="73" y="88" text-anchor="middle" font-size="9" fill="#fff">L1</text>
+        <rect x="97" y="65" width="36" height="36" rx="3" fill="#1a1a1a"/>
+        <text x="115" y="88" text-anchor="middle" font-size="9" fill="#fff">L2</text>
+        <rect x="139" y="65" width="36" height="36" rx="3" fill="#1a1a1a"/>
+        <text x="157" y="88" text-anchor="middle" font-size="9" fill="#fff">L3</text>
+        <rect x="181" y="65" width="36" height="36" rx="3" fill="#1a1a1a"/>
+        <text x="199" y="88" text-anchor="middle" font-size="9" fill="#fff">L4</text>
+        <rect x="223" y="65" width="36" height="36" rx="3" fill="#1a1a1a"/>
+        <text x="241" y="88" text-anchor="middle" font-size="9" fill="#fff">L5</text>
+        <text x="180" y="126" text-anchor="middle" font-size="10" fill="#6b6b6b">capas 1–20 (capas más importantes)</text>
+
+        <!-- CPU RAM -->
+        <rect x="360" y="35" width="280" height="80" rx="6" fill="#f5f5f5" stroke="#c0c0c0" stroke-width="1.5" stroke-dasharray="5"/>
+        <text x="500" y="57" text-anchor="middle" font-size="12" font-weight="600" fill="#6b6b6b">CPU RAM · resto</text>
+        <rect x="375" y="65" width="36" height="36" rx="3" fill="#888"/>
+        <text x="393" y="88" text-anchor="middle" font-size="9" fill="#fff">L21</text>
+        <rect x="417" y="65" width="36" height="36" rx="3" fill="#aaa"/>
+        <text x="435" y="88" text-anchor="middle" font-size="9" fill="#fff">L22</text>
+        <rect x="459" y="65" width="36" height="36" rx="3" fill="#bbb"/>
+        <text x="477" y="88" text-anchor="middle" font-size="9" fill="#fff">L23</text>
+        <rect x="501" y="65" width="36" height="36" rx="3" fill="#ccc"/>
+        <text x="519" y="88" text-anchor="middle" font-size="9" fill="#888">…</text>
+        <text x="500" y="126" text-anchor="middle" font-size="10" fill="#888">capas 21–32 (más lentas, en RAM)</text>
+
+        <!-- Flecha entre -->
+        <line x1="320" y1="75" x2="358" y2="75" stroke="#888" stroke-width="1.5" stroke-dasharray="4" marker-end="url(#mg)"/>
+        <text x="340" y="68" text-anchor="middle" font-size="10" fill="#888">split</text>
+
+        <text x="340" y="158" text-anchor="middle" font-size="11" fill="#6b6b6b">Ollama configura automáticamente cuántas capas van a GPU con <tspan font-family="monospace">--gpu-layers</tspan></text>
+
+        <defs>
+          <marker id="mg" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#888"/>
+          </marker>
+        </defs>
+      </svg>
+      <figcaption>Con el split GPU/CPU puedes correr modelos que no caben enteros en VRAM, solo un poco más lentos.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ── Cómo descargar ── -->
+  <section>
+    <h2>Cómo obtener modelos GGUF</h2>
+    <p>
+      La fuente principal es HuggingFace. El usuario más prolífico en conversiones GGUF
+      es <strong>Bartowski</strong> — tiene versiones cuantizadas de casi todos los modelos
+      populares:
+    </p>
+
+    <div class="terminal">
+      <div><span class="prompt"># La forma más sencilla: directamente con Ollama</span></div>
+      <div><span class="cmd">ollama pull</span> <span class="arg">llama3.2:3b-instruct-q4_K_M</span></div>
+      <div>&nbsp;</div>
+      <div><span class="prompt"># O con Ollama desde un archivo .gguf local</span></div>
+      <div><span class="cmd">ollama create</span> <span class="arg">mi-modelo</span> <span class="flag">--file</span> <span class="arg">./modelo.gguf</span></div>
+      <div>&nbsp;</div>
+      <div><span class="prompt"># Verificar qué cuantización tiene un modelo instalado</span></div>
+      <div><span class="cmd">ollama show</span> <span class="arg">llama3.2</span></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>Parte de <strong>WikiJuanan</strong> — derivado de <code>notes/gguf.md</code></p>
+  <p>Ver también: <a href="ollama.html">Ollama</a> · <a href="llama-cpp.html">llama.cpp</a></p>
+  <p>Fuente: <a href="https://github.com/ggerganov/ggml">github.com/ggerganov/ggml</a> · <a href="https://huggingface.co/bartowski">huggingface.co/bartowski</a></p>
+</footer>
+
+</body>
+</html>

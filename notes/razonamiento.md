@@ -27,6 +27,7 @@ La capacidad de unir información para sacar conclusiones, resolver problemas y 
 - Relacionado con [[procesamiento-informacion]] (el razonamiento usa el procesamiento como sustrato)
 - Relacionado con [[funcion-ejecutiva]] (la planificación y flexibilidad cognitiva son formas de razonamiento aplicado)
 - Relacionado con [[conciencia-vs-pensamiento]] (el razonamiento es una función del pensamiento analítico)
+- Ver también [[pensamiento-critico]] — desarrollo específico del razonamiento crítico aplicado al uso de IA
 
 ## Fuentes
 

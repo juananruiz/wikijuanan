@@ -46,6 +46,10 @@ Actualizado automáticamente en cada operación INGEST.
 - [[ollama]] — Orquestador para ejecutar LLMs en local: descarga modelos, gestiona VRAM, API REST
 - [[llama-cpp]] — Motor de inferencia C/C++ que ejecuta LLMs sobre GPU/CPU sin dependencias Python
 - [[gguf]] — Formato portátil de modelo con cuantización integrada; el estándar de llama.cpp
+- [[alfabetizacion-ia]] — Marco de 4 dimensiones para usar la IA de forma consciente y crítica
+- [[prompting]] — Habilidad de escribir peticiones a sistemas de IA; necesaria pero no suficiente
+- [[sesgos-ia]] — Distorsiones en modelos de IA por datos, idioma y contexto cultural de entrenamiento
+- [[reglamento-ia-ue]] — Marco regulatorio europeo; artículo 4 obliga a garantizar alfabetización en IA
 
 ## Matemáticas y Ciencia
 
@@ -68,6 +72,7 @@ Actualizado automáticamente en cada operación INGEST.
 - [[percepcion]] — Interpretación de la información sensorial: visual, auditiva y espacial
 - [[procesamiento-informacion]] — Velocidad y modo en que el cerebro interpreta y usa los datos
 - [[razonamiento]] — Deducir, inferir y resolver problemas: lógico, abstracto y crítico
+- [[pensamiento-critico]] — Evaluar argumentos y afirmaciones con información externa; base de la alfabetización en IA
 - [[lenguaje-cognitivo]] — Capacidades mentales para comprender y producir lenguaje
 - [[funcion-ejecutiva]] — Sistema de control ejecutivo: planificación, organización, inhibición y flexibilidad
 - [[codificacion-elaborativa]] — Memorizar conectando activamente ideas nuevas con conocimiento previo
@@ -111,4 +116,4 @@ Actualizado automáticamente en cada operación INGEST.
 
 ---
 
-*Última actualización: 2026-07-13 — 77 páginas indexadas*
+*Última actualización: 2026-07-15 — 82 páginas indexadas*

@@ -30,6 +30,7 @@ Las capacidades mentales que usamos para llevar a cabo cualquier tarea, desde la
 - Relacionado con [[conciencia-vs-pensamiento]]
 - Relacionado con [[jon-kabat-zinn]] (atención plena como entrenamiento cognitivo)
 - Ver también: [[taxonomias-cognitivas-bloom]], jerarquía de niveles cognitivos aplicable a estas habilidades
+- Ver también: [[pensamiento-critico]] — desarrollo del razonamiento crítico aplicado a IA y metacognición
 
 ## Fuentes
 

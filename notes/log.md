@@ -191,3 +191,11 @@ Registro cronológico append-only. No modificar entradas existentes.
 - Páginas actualizadas: [[index]] (2 entradas en "Gestión del Conocimiento"), [[niklas-luhmann]] (nueva fuente y conexión), [[zettelkasten]] (enlace nuevo a Luhmann como autor del método de lectura), [[tecnica-feynman]] (enlace nuevo por paralelismo de reformulación)
 - Concepto central: Luhmann distingue lectura poética, narrativa y teórica; para el texto teórico, el reto es identificar las pocas palabras conceptualmente decisivas y tomar notas como reformulación propia, no como extracto literal — la misma lógica que alimentó su propio zettelkasten
 - Contradicciones detectadas: ninguna
+
+## [2026-07-15] ingest | "¿Es tan importante el prompting?" — datos.gob.es
+
+- Fuente guardada: `sources/prompting-alfabetizacion-ia.md` — https://datos.gob.es/es/blog/es-tan-importante-el-prompting-otras-claves-y-dimensiones-de-la-alfabetizacion-en-ia
+- Páginas creadas: [[prompting]], [[alfabetizacion-ia]], [[sesgos-ia]], [[pensamiento-critico]], [[reglamento-ia-ue]]
+- Páginas actualizadas: [[razonamiento]] (link a pensamiento-critico), [[index]] (5 entradas nuevas en "Inteligencia Artificial" y "Cognición y Psicología"; total 82 páginas)
+- Concepto central: el prompting es solo una de 4 dimensiones de la alfabetización en IA; su protagonismo en la formación se debe a que es fácil de enseñar, no a que sea el factor más determinante; la base real es el conocimiento previo (del mundo, técnico, cultural y pensamiento crítico)
+- Contradicciones detectadas: ninguna — `[[pensamiento-critico]]` complementa `[[razonamiento]]` sin solapar

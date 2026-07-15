@@ -19,7 +19,7 @@ Formato de cada entrada:
 
 ## Pendientes de crear
 
-_(ninguno pendiente — última auditoría 2026-07-13)_
+- [[metacognicion]] — pensar sobre el propio proceso de pensar; mencionado en [[pensamiento-critico]] — 2026-07-15
 
 ## Ideas de páginas futuras (sin enlace aún)
 

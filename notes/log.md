@@ -199,3 +199,23 @@ Registro cronológico append-only. No modificar entradas existentes.
 - Páginas actualizadas: [[razonamiento]] (link a pensamiento-critico), [[index]] (5 entradas nuevas en "Inteligencia Artificial" y "Cognición y Psicología"; total 82 páginas)
 - Concepto central: el prompting es solo una de 4 dimensiones de la alfabetización en IA; su protagonismo en la formación se debe a que es fácil de enseñar, no a que sea el factor más determinante; la base real es el conocimiento previo (del mundo, técnico, cultural y pensamiento crítico)
 - Contradicciones detectadas: ninguna — `[[pensamiento-critico]]` complementa `[[razonamiento]]` sin solapar
+
+## [2026-07-19] ingest | Computational Theory of Mind — Stanford Encyclopedia of Philosophy
+
+- Fuente guardada: `sources/computational-theory-of-mind-sep.md` — https://plato.stanford.edu/entries/computational-mind/ (síntesis propia, no reproducción literal del original protegido por copyright)
+- Páginas creadas: [[teoria-computacional-de-la-mente]], [[maquina-de-turing]], [[teoria-representacional-de-la-mente]], [[conexionismo]], [[habitacion-china]], [[cognicion-encarnada]], [[realizacion-multiple]]
+- Páginas actualizadas: [[index]] (7 entradas nuevas en "Mente y Conciencia", conteo 82→89)
+- Concepto central: la CTM sostiene que la mente computa al estilo de una máquina de Turing; sus dos grandes objeciones son la Habitación China (sintaxis sin semántica) y la cognición encarnada (el cuerpo y el entorno importan, no solo el cómputo interno); el conexionismo es su rival histórico dentro del propio programa computacionalista
+- Contradicciones detectadas: ninguna — es territorio nuevo en la wiki (filosofía de la mente), sin páginas previas sobre el tema
+
+## [2026-07-19] ingest | "Leveraging Compute, Etc." — Riva-Melissa Tez (Data Council / AI Council, vídeo YouTube)
+
+- Fuente guardada: `sources/leveraging-compute-riva-tez.md` — https://www.youtube.com/watch?v=p9KuBE0ez2M (síntesis propia a partir de la transcripción automática; no reproduce el texto literal)
+- Páginas creadas: [[riva-melissa-tez]], [[ley-de-moore]], [[litografia-euv]], [[curvas-s-progreso-tecnologico]], [[la-leccion-amarga]], [[paradoja-de-jevons]], [[benchmarking-de-ia]]
+- Páginas actualizadas: [[index]] (3 entradas en "Inteligencia Artificial" + nueva categoría "Hardware y Cómputo" con 4 entradas, conteo 89→96)
+- Concepto central: el cómputo (no los algoritmos) explica la mayoría de los saltos de progreso en IA (la lección amarga de Sutton); la Ley de Moore funcionó como profecía autocumplida sostenida por la creencia colectiva; el progreso tecnológico parece estancarse a nivel micro pero es exponencial a nivel macro (curvas S sucesivas); y muchos hitos mediáticos de IA confunden desempeño narrow con generalidad real
+- Contradicciones detectadas: ninguna — territorio nuevo en la wiki (hardware/cómputo como motor de la IA), sin páginas previas sobre el tema
+
+## [2026-07-20] nota personal | Abandono del proyecto
+
+20 julio 2026 - abandono este proyecto porque no le veo el interés como herramienta de aprendizaje o repositorio de conocimiento. Las notas generadas no me aportan casi nada nuevo y todo me suena bastante artificial. Si no me he leído el artículo previamente no me entero de mucho y si lo he leídos las conclusiones que el sistema aporta no coinciden con lo que a mi me ha llamado la atención. No se si serviría para procesar información de una empresa como estoy haciendo en Agentus, pero como gestor de conocimiento personal no me convence

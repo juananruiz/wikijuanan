@@ -50,6 +50,16 @@ Actualizado automáticamente en cada operación INGEST.
 - [[prompting]] — Habilidad de escribir peticiones a sistemas de IA; necesaria pero no suficiente
 - [[sesgos-ia]] — Distorsiones en modelos de IA por datos, idioma y contexto cultural de entrenamiento
 - [[reglamento-ia-ue]] — Marco regulatorio europeo; artículo 4 obliga a garantizar alfabetización en IA
+- [[la-leccion-amarga]] — Rich Sutton: los saltos en IA vienen del cómputo disponible, no de ajustes algorítmicos
+- [[benchmarking-de-ia]] — Muchos hitos de IA demuestran desempeño narrow, no generalidad real
+- [[riva-melissa-tez]] — Directora de estrategia de silicio en Intel; charla sobre cómputo como motor de la IA
+
+## Hardware y Cómputo
+
+- [[ley-de-moore]] — La densidad de transistores como profecía autocumplida: el benchmark generó su propio cumplimiento
+- [[litografia-euv]] — Tecnología que rompió el estancamiento de la litografía en torno a 2005
+- [[curvas-s-progreso-tecnologico]] — El progreso parece estancado a nivel micro pero es exponencial a nivel macro
+- [[paradoja-de-jevons]] — Cuanto más barato y eficiente el cómputo, más crece su demanda total
 
 ## Matemáticas y Ciencia
 
@@ -63,6 +73,13 @@ Actualizado automáticamente en cada operación INGEST.
 - [[conciencia-vs-pensamiento]] — La conciencia y el pensamiento como formas complementarias de inteligencia (Kabat-Zinn)
 - [[jon-kabat-zinn]] — Creador del MBSR, pionero del mindfulness clínico en occidente
 - [[meditacion]] — Entrenamiento de la atención y la conciencia; el mindfulness como su forma más extendida en occidente
+- [[teoria-computacional-de-la-mente]] — La mente como cómputo: manipula símbolos siguiendo reglas formales, al estilo de una máquina de Turing
+- [[maquina-de-turing]] — Modelo abstracto de cómputo; define formalmente qué significa "computar" algo
+- [[teoria-representacional-de-la-mente]] — Pensar es manipular símbolos de un "lenguaje del pensamiento" (Mentalese, Fodor)
+- [[conexionismo]] — Modela la cognición con redes neuronales en vez de símbolos discretos
+- [[habitacion-china]] — Argumento de Searle: manipular símbolos por sus reglas no garantiza comprensión real
+- [[cognicion-encarnada]] — Los estados mentales dependen de la interacción cuerpo-ambiente, no solo del cómputo interno
+- [[realizacion-multiple]] — Fodor: los estados mentales son patrones funcionales realizables en sustratos físicos distintos
 
 ## Cognición y Psicología
 
@@ -116,4 +133,4 @@ Actualizado automáticamente en cada operación INGEST.
 
 ---
 
-*Última actualización: 2026-07-15 — 82 páginas indexadas*
+*Última actualización: 2026-07-19 — 96 páginas indexadas*
